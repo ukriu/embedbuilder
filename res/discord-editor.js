@@ -5,7 +5,7 @@ function createDiscordEditor(host, renderFields, changed) {
   const field = (key, label, extra = {}) => ({ key, label, ...extra });
   const boolean = (key, label) => field(key, label, { options: [["", "Default"], ["true", "Yes"], ["false", "No"]] });
   const media = [field("url", "Media URL", { type: "url" }), field("description", "Alt text"), boolean("spoiler", "Spoiler")];
-  const emoji = [field("emoji-name", "Emoji"), field("emoji-id", "Custom emoji ID"), boolean("emoji-animated", "Animated emoji")];
+  const emoji = [field("emoji-name", "Emoji name or Unicode", { hint: "For <:bwaa:123456>, enter bwaa here and 123456 as the custom emoji ID." }), field("emoji-id", "Custom emoji ID", { numeric: true, placeholder: "123456789012345678" }), boolean("emoji-animated", "Animated emoji")];
   const action = [field("label", "Label"), field("url", "URL", { type: "url" }), ...emoji, boolean("disabled", "Disabled")];
   const common = [field("id", "Component ID (optional)", { numeric: true })];
   const schemas = {

@@ -76,6 +76,17 @@ const DiscordEmbed = (() => {
           errors.push("Buttons must use link style 5. Menu Action Items must use link style 3, with only documented keys.");
         }
         if (!httpURL(node.url) || node.url.length > 512) errors.push("Link actions need an HTTP or HTTPS URL of at most 512 characters.");
+        if (node.emoji !== undefined) {
+          const icon = node.emoji;
+          if (!icon || typeof icon !== "object" || Array.isArray(icon) ||
+              Object.keys(icon).some(key => !["name", "id", "animated"].includes(key)) ||
+              (icon.id != null && (typeof icon.id !== "string" || !/^\d+$/.test(icon.id))) ||
+              (icon.name != null && (typeof icon.name !== "string" || /<a?:[^>]+>/.test(icon.name))) ||
+              (!icon.id && !icon.name) ||
+              (icon.animated !== undefined && typeof icon.animated !== "boolean")) {
+            errors.push("Emoji must use a name or Unicode character, a separate numeric custom emoji ID, and an optional boolean animated flag. Do not paste <:name:id> into these fields.");
+          }
+        }
         if (node.type === 2 && !node.label && !node.emoji) errors.push("Buttons need a label or emoji.");
         if (node.label !== undefined && (typeof node.label !== "string" || node.label.length > 80)) errors.push("Action labels must be at most 80 characters.");
       }

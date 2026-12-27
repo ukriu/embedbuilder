@@ -104,3 +104,19 @@ test("accepts exactly 3000 emitted bytes and rejects 3001", () => {
   assert.equal(over.size, 3001);
   assert.equal(over.tags.length, 0);
 });
+
+test("rejects pasted custom emoji markup and accepts separated names and IDs", () => {
+  for (const emoji of [
+    { name: "<:bwaa:1235891306031747084>", id: "<:bwaa:1235891306031747084>" },
+    { name: "bwaa", id: 1235891306031747084 },
+    { animated: true },
+  ]) {
+    const payload = container([{ type: 1, components: [{ type: 2, style: 5, label: "Home", url: shared.url, emoji }] }]);
+    assert.ok(discord.validate(payload).some(error => error.includes("Emoji")));
+  }
+  const payload = container([{ type: 1, components: [{
+    type: 2, style: 5, label: "Home", url: shared.url,
+    emoji: { name: "bwaa", id: "1235891306031747084" },
+  }] }]);
+  assert.equal(discord.validate(payload).length, 0);
+});
