@@ -10,6 +10,7 @@
 
   /* Colors */
   --highlight-color: #d8bfd8;
+  --star-color: #f0d66a;
   --background-color: #241629;
   --color: #eeeaf0;
   --surface-color: color-mix(in srgb, var(--background-color) 94%, var(--color));
@@ -64,6 +65,19 @@ button, input, select, textarea { font: inherit; }
 
 .masthead { min-height: 3.75rem; }
 .masthead .wordmark { text-decoration: none; }
+.star-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--star-color);
+  background: var(--star-color);
+  color: var(--background-color);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.star-link:hover { background: var(--background-color); color: var(--star-color); }
+.star-link:focus-visible { outline-color: var(--star-color); }
 .masthead nav, .site-footer { font-size: var(--ui-font-size); }
 .wordmark, h1, h2, .tab-bar button, .button, summary {
   font-family: var(--font);
@@ -268,6 +282,8 @@ fieldset > .button { margin-top: 0.65rem; }
   :root { --editor-inset: 0.85rem; }
   .shell { width: calc(100% - 1.5rem); }
   .masthead, .masthead nav { gap: 0.75rem; }
+  .masthead { flex-wrap: wrap; padding-block: 0.65rem; }
+  .masthead nav { flex-wrap: wrap; margin-inline-start: auto; }
   .wordmark { font-size: 1.1rem; }
   .intro p { font-size: var(--ui-font-size); }
   .fields { grid-template-columns: minmax(0, 1fr); }
