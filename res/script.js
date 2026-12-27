@@ -39,7 +39,7 @@ function renderFields(container, definitions) {
     wrapper.append(create("label", { htmlFor: id, textContent: label }));
     if (type === "color") {
       const colorField = create("div", { className: "color-field" });
-      const picker = create("input", { type: "color", value: "#bc3248" });
+      const picker = create("input", { type: "color", value: "#d8bfd8" });
       picker.setAttribute("aria-label", label + " picker");
       function setPickedColor() { control.value = picker.value; }
       picker.addEventListener("input", setPickedColor);

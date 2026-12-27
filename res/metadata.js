@@ -15,7 +15,7 @@ const Metadata = (() => {
     url("canonical", "Canonical URL"),
     url("image", "Share image URL", imageExample),
     field("image-alt", "Share image alt text", { wide: true, placeholder: "Describe the image" }),
-    field("theme-color", "Theme color", { type: "color", placeholder: "#bc3248" }),
+    field("theme-color", "Theme color", { type: "color", placeholder: "#d8bfd8" }),
     field("robots", "Robots directives", {
       placeholder: "index, follow",
       suggestions: ["index, follow", "noindex, follow", "index, nofollow", "noindex, nofollow", "max-image-preview:large"],
