@@ -110,6 +110,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
 textarea { display: block; resize: vertical; }
 .check { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 1rem; }
 .check input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--red); }
+.sync-bar { padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--border); }
+.sync-bar .check { margin: 0; }
+.sync-bar p { margin: 0.25rem 0 0 1.55rem; }
 .color-field { display: flex; gap: 0.45rem; }
 .color-field input[type="color"] { width: 2.75rem; padding: 0.2rem; flex: none; cursor: pointer; }
 
@@ -192,7 +195,7 @@ fieldset > .button { margin-top: 0.65rem; }
 @media (max-width: 34rem) {
   .shell { width: calc(100% - 1.5rem); }
   .intro p { font-size: 0.875rem; }
-  [role="tabpanel"] { padding: 0.85rem; }
+  [role="tabpanel"], .sync-bar { padding: 0.85rem; }
   .fields { grid-template-columns: minmax(0, 1fr); }
   .tab-bar button { padding-inline: 0.55rem; }
 }

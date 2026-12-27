@@ -13,6 +13,7 @@ const copyStatus = byId("copy-status");
 const shareImage = byId("share-image");
 const imageStatus = byId("image-status");
 const previewMode = byId("preview-mode");
+const syncToggle = byId("sync-fields");
 let fieldNumber = 0;
 let previewImageURL = "";
 let previewTimer;
@@ -75,7 +76,7 @@ function groupValues(groups) {
   return Object.fromEntries(groups.map((group) => [group.definition.id, group.rows.map(({ fields }) => fieldValues(fields))]));
 }
 
-function renderGroups(container, definitions) {
+function renderGroups(container, definitions, onRemove) {
   return definitions.map((definition) => {
     const details = create("details", { open: Boolean(definition.open) });
     details.append(create("summary", { textContent: definition.label }));
@@ -109,25 +110,122 @@ function renderGroups(container, definitions) {
         row.remove();
         renumber();
         (rows[index]?.fields[0].control || add).focus();
+        onRemove?.(definition, index);
         update();
       });
       if (focus) entry.fields[0].control.focus();
+      return entry;
     }
     add.addEventListener("click", () => addRow(true));
     if (definition.initial) addRow(false);
-    return { definition, details, rows };
+    function moveFirst(index) {
+      const [entry] = rows.splice(index, 1);
+      rows.unshift(entry);
+      rowContainer.prepend(entry.legend.parentElement);
+      renumber();
+    }
+    return { definition, details, rows, addRow, moveFirst };
   });
 }
 
 const page = renderFields(byId("page-fields"), Metadata.pageFields);
 const pageGroups = renderGroups(byId("page-options"), Metadata.pageOptions);
 const graph = renderFields(byId("graph-fields"), Metadata.graphFields);
-const graphGroups = renderGroups(byId("graph-options"), Metadata.graphOptions);
+const graphGroups = renderGroups(byId("graph-options"), Metadata.graphOptions, syncRemovedImage);
 const cards = renderFields(byId("card-fields"), Metadata.cardFields);
 const cardGroups = renderGroups(byId("card-options"), Metadata.cardOptions);
 const moreGroups = renderGroups(byId("more-options"), Metadata.moreOptions);
 const customRows = [];
 const addCustom = byId("add-custom");
+const graphImages = graphGroups.find(({ definition }) => definition.id === "image");
+const lastEdited = new WeakMap();
+let editNumber = 0;
+
+function getControl(fields, key) {
+  return fields.find(({ definition }) => definition.key === key)?.control;
+}
+
+const sharedText = [
+  [getControl(page, "title"), getControl(graph, "og:title"), getControl(cards, "twitter:title")],
+  [getControl(page, "description"), getControl(graph, "og:description"), getControl(cards, "twitter:description")],
+  [getControl(page, "canonical"), getControl(graph, "og:url")],
+];
+const pageImage = getControl(page, "image");
+const pageAlt = getControl(page, "image-alt");
+const cardImage = getControl(cards, "twitter:image");
+const cardAlt = getControl(cards, "twitter:image:alt");
+
+function primaryImage() {
+  const fields = graphImages.rows[0]?.fields || [];
+  const url = getControl(fields, "og:image");
+  const alias = getControl(fields, "og:image:url");
+  return {
+    url,
+    alias,
+    effective: url?.value.trim() || !alias?.value.trim() ? url : alias,
+    alt: getControl(fields, "og:image:alt"),
+  };
+}
+
+function newestValue(controls) {
+  const populated = controls.filter((control) => control.value.trim());
+  populated.sort((left, right) => (lastEdited.get(right) || 0) - (lastEdited.get(left) || 0));
+  return populated[0]?.value || "";
+}
+
+function setValues(controls, value) {
+  for (const control of controls) {
+    if (control.value !== value) control.value = value;
+  }
+}
+
+function syncImageFrom(source) {
+  const first = primaryImage();
+  if (source === first.url || source === first.alias) {
+    setValues([pageImage, cardImage], first.effective.value);
+  } else if (source === pageImage || source === cardImage) {
+    const { effective, alias, url } = first.effective ? first : addPrimaryImage();
+    setValues([pageImage, cardImage, effective], source.value);
+    if (!source.value.trim()) setValues([url, alias], source.value);
+  } else if (source === first.alt || source === pageAlt || source === cardAlt) {
+    const { alt } = first.alt ? first : addPrimaryImage();
+    setValues([pageAlt, cardAlt, alt], source.value);
+  }
+}
+
+function addPrimaryImage() {
+  graphImages.addRow(false);
+  return primaryImage();
+}
+
+function selectPrimaryImage() {
+  const index = graphImages.rows.findIndex(({ fields }) => ["og:image", "og:image:url"].some((key) =>
+    getControl(fields, key).value.trim()));
+  if (index > 0) graphImages.moveFirst(index);
+  return primaryImage();
+}
+
+function syncRemovedImage(definition, index) {
+  if (definition.id !== "image" || index !== 0 || !syncToggle.checked) return;
+  const { effective, alt } = selectPrimaryImage();
+  setValues([pageImage, cardImage], effective?.value || "");
+  setValues([pageAlt, cardAlt], effective?.value.trim() ? alt.value : "");
+}
+
+syncToggle.addEventListener("change", () => {
+  if (syncToggle.checked) {
+    for (const peers of sharedText) setValues(peers, newestValue(peers));
+    let { effective, alt } = selectPrimaryImage();
+    const images = [pageImage, effective, cardImage].filter(Boolean);
+    const descriptions = [pageAlt, alt, cardAlt].filter(Boolean);
+    const imageValue = newestValue(images);
+    const altValue = newestValue(descriptions);
+    if (!effective && (imageValue || altValue)) ({ effective, alt } = addPrimaryImage());
+    setValues([pageImage, effective, cardImage].filter(Boolean), imageValue);
+    setValues([pageAlt, alt, cardAlt].filter(Boolean), altValue);
+  }
+  update();
+});
 
 addCustom.addEventListener("click", () => {
   const row = create("fieldset");
@@ -281,8 +379,19 @@ for (const tab of tabs) {
 }
 
 editor.addEventListener("submit", (event) => event.preventDefault());
-editor.addEventListener("input", update);
-editor.addEventListener("change", update);
+editor.addEventListener("input", (event) => {
+  const source = event.target;
+  lastEdited.set(source, ++editNumber);
+  if (syncToggle.checked && source !== syncToggle) {
+    const peers = sharedText.find((fields) => fields.includes(source));
+    if (peers) setValues(peers, source.value);
+    else syncImageFrom(source);
+  }
+  update();
+});
+editor.addEventListener("change", (event) => {
+  if (event.target !== syncToggle) update();
+});
 previewMode.addEventListener("change", showPreview);
 
 copy.addEventListener("click", async () => {
