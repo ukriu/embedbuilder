@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "test": "node test/metadata.test.cjs",
+    "test": "node test/metadata.test.cjs && node test/discord.test.cjs",
     "minify:html": "find . -name '*.html' -exec npx html-minifier-terser --collapse-whitespace --remove-comments --minify-js true --minify-css true -o {} {} \\;",
     "minify:css": "find . -name '*.css' -exec npx cleancss -o {} {} \\;",
     "minify:js": "find . -name '*.js' -exec npx terser --compress --mangle --output {} -- {} \\;",

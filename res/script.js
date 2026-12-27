@@ -134,6 +134,8 @@ const graph = renderFields(byId("graph-fields"), Metadata.graphFields);
 const graphGroups = renderGroups(byId("graph-options"), Metadata.graphOptions, syncRemovedImage);
 const cards = renderFields(byId("card-fields"), Metadata.cardFields);
 const cardGroups = renderGroups(byId("card-options"), Metadata.cardOptions);
+const discord = renderFields(byId("discord-fields"), DiscordEmbed.fields);
+const discordGroups = renderGroups(byId("discord-options"), DiscordEmbed.options);
 const moreGroups = renderGroups(byId("more-options"), Metadata.moreOptions);
 const customRows = [];
 const addCustom = byId("add-custom");
@@ -146,14 +148,16 @@ function getControl(fields, key) {
 }
 
 const sharedText = [
-  [getControl(page, "title"), getControl(graph, "og:title"), getControl(cards, "twitter:title")],
-  [getControl(page, "description"), getControl(graph, "og:description"), getControl(cards, "twitter:description")],
-  [getControl(page, "canonical"), getControl(graph, "og:url")],
+  [getControl(page, "title"), getControl(graph, "og:title"), getControl(cards, "twitter:title"), getControl(discord, "title")],
+  [getControl(page, "description"), getControl(graph, "og:description"), getControl(cards, "twitter:description"), getControl(discord, "description")],
+  [getControl(page, "canonical"), getControl(graph, "og:url"), getControl(discord, "url")],
 ];
 const pageImage = getControl(page, "image");
 const pageAlt = getControl(page, "image-alt");
 const cardImage = getControl(cards, "twitter:image");
 const cardAlt = getControl(cards, "twitter:image:alt");
+const discordImage = getControl(discord, "image");
+const discordAlt = getControl(discord, "alt");
 
 function primaryImage() {
   const fields = graphImages.rows[0]?.fields || [];
@@ -182,14 +186,14 @@ function setValues(controls, value) {
 function syncImageFrom(source) {
   const first = primaryImage();
   if (source === first.url || source === first.alias) {
-    setValues([pageImage, cardImage], first.effective.value);
-  } else if (source === pageImage || source === cardImage) {
+    setValues([pageImage, cardImage, discordImage], first.effective.value);
+  } else if (source === pageImage || source === cardImage || source === discordImage) {
     const { effective, alias, url } = first.effective ? first : addPrimaryImage();
-    setValues([pageImage, cardImage, effective], source.value);
+    setValues([pageImage, cardImage, discordImage, effective], source.value);
     if (!source.value.trim()) setValues([url, alias], source.value);
-  } else if (source === first.alt || source === pageAlt || source === cardAlt) {
+  } else if (source === first.alt || source === pageAlt || source === cardAlt || source === discordAlt) {
     const { alt } = first.alt ? first : addPrimaryImage();
-    setValues([pageAlt, cardAlt, alt], source.value);
+    setValues([pageAlt, cardAlt, discordAlt, alt], source.value);
   }
 }
 
@@ -208,21 +212,21 @@ function selectPrimaryImage() {
 function syncRemovedImage(definition, index) {
   if (definition.id !== "image" || index !== 0 || !syncToggle.checked) return;
   const { effective, alt } = selectPrimaryImage();
-  setValues([pageImage, cardImage], effective?.value || "");
-  setValues([pageAlt, cardAlt], effective?.value.trim() ? alt.value : "");
+  setValues([pageImage, cardImage, discordImage], effective?.value || "");
+  setValues([pageAlt, cardAlt, discordAlt], effective?.value.trim() ? alt.value : "");
 }
 
 syncToggle.addEventListener("change", () => {
   if (syncToggle.checked) {
     for (const peers of sharedText) setValues(peers, newestValue(peers));
     let { effective, alt } = selectPrimaryImage();
-    const images = [pageImage, effective, cardImage].filter(Boolean);
-    const descriptions = [pageAlt, alt, cardAlt].filter(Boolean);
+    const images = [pageImage, effective, cardImage, discordImage].filter(Boolean);
+    const descriptions = [pageAlt, alt, cardAlt, discordAlt].filter(Boolean);
     const imageValue = newestValue(images);
     const altValue = newestValue(descriptions);
     if (!effective && (imageValue || altValue)) ({ effective, alt } = addPrimaryImage());
-    setValues([pageImage, effective, cardImage].filter(Boolean), imageValue);
-    setValues([pageAlt, alt, cardAlt].filter(Boolean), altValue);
+    setValues([pageImage, effective, cardImage, discordImage].filter(Boolean), imageValue);
+    setValues([pageAlt, alt, cardAlt, discordAlt].filter(Boolean), altValue);
   }
   update();
 });
@@ -313,8 +317,85 @@ shareImage.addEventListener("error", () => {
 });
 
 let result;
+let discordResult;
+function renderDiscordPreview() {
+  const container = byId("discord-preview");
+  container.replaceChildren();
+  if (discordResult.errors.length || !discordResult.payload) {
+    container.append(create("p", { textContent: "Complete the Discord fields to preview the component embed." }));
+    return;
+  }
+  const root = discordResult.payload.component;
+  container.style.borderInlineStartColor = root.accent_color == null ? "" : "#" + root.accent_color.toString(16).padStart(6, "0");
+  const content = root.spoiler ? create("details") : create("div");
+  if (root.spoiler) content.append(create("summary", { textContent: "Reveal spoiler" }));
+  function render(node, parent) {
+    if (node.type === 10) {
+      parent.append(create("p", { className: "discord-text", textContent: node.content }));
+    }
+    if (node.type === 14) parent.append(create("hr"));
+    if (node.type === 2 || node.type === 26) {
+      const link = create("a", { className: "button secondary", textContent: node.label || node.emoji?.name || "Open link" });
+      if (webURL(node.url) && !node.disabled) {
+        link.href = node.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      parent.append(link);
+    }
+    if (node.type === 11 || node.type === 12) {
+      const gallery = create("div", { className: "discord-gallery" });
+      for (const item of node.type === 11 ? [{ media: node.media, description: node.description, spoiler: node.spoiler }] : node.items) {
+        const media = webURL(item.media.url);
+        if (!media) continue;
+        if (/\.(mp4|webm|mov)$/i.test(media.pathname)) {
+          gallery.append(create("p", { textContent: "Video · " + (item.description || media.pathname.split("/").at(-1)) }));
+        } else {
+          const image = create("img", { src: media.href, alt: item.description || "", referrerPolicy: "no-referrer", loading: "lazy" });
+          image.addEventListener("error", () => image.replaceWith(create("p", { textContent: "Image could not be loaded" })));
+          if (item.spoiler) {
+            const spoiler = create("details");
+            spoiler.append(create("summary", { textContent: "Reveal image" }), image);
+            gallery.append(spoiler);
+          } else gallery.append(image);
+        }
+      }
+      parent.append(gallery);
+    }
+    if (node.type === 24) for (const item of node.items) {
+      const details = create("details", { open: Boolean(item.expanded) });
+      details.append(create("summary", { textContent: item.label }));
+      for (const child of item.components) render(child, details);
+      parent.append(details);
+    }
+    if (node.type === 25) {
+      const menu = create("details");
+      menu.append(create("summary", { textContent: "More links" }));
+      for (const group of node.groups) for (const child of group.components) render(child, menu);
+      parent.append(menu);
+    }
+    const children = create("div", { className: node.type === 1 ? "discord-actions" : "discord-children" });
+    for (const child of node.components || []) render(child, children);
+    if (node.accessory) render(node.accessory, children);
+    if (children.childNodes.length) parent.append(children);
+  }
+  render(root, content);
+  container.append(content, create("p", { className: "muted", textContent: "Layout approximation. Markdown is shown as source text." }));
+}
+
 function showPreview() {
-  updatePreview(previewMode.value === "cards" ? result.cardPreview : result.graphPreview);
+  const isDiscord = previewMode.value === "discord";
+  const components = isDiscord && discordResult.componentMode;
+  byId("share-card").hidden = components;
+  byId("discord-preview").hidden = !components;
+  if (components) {
+    renderDiscordPreview();
+  } else {
+    updatePreview(isDiscord ? discordResult.preview : previewMode.value === "cards" ? result.cardPreview : result.graphPreview);
+  }
+  byId("share-card").style.borderInlineStartColor = isDiscord && /^#[\da-f]{6}(?:[\da-f]{2})?$/i.test(fieldValues(page)["theme-color"])
+    ? fieldValues(page)["theme-color"] : "";
+  byId("share-card").classList.toggle("discord-standard", isDiscord);
 }
 
 function update() {
@@ -333,12 +414,40 @@ function update() {
     moreGroups: groupValues(moreGroups),
     custom: customRows.map(({ control }) => control.value),
   });
+  const discordValues = fieldValues(discord);
+  const [standard = {}] = groupValues(discordGroups).standard || [];
+  discordResult = DiscordEmbed.build(discordValues, standard, result.graphPreview, fieldValues(page), cardValues);
+  for (const { definition, wrapper } of discord) {
+    const key = definition.key;
+    const component = Boolean(discordValues.mode);
+    wrapper.hidden = key !== "mode" && (!component ||
+      (key === "href" && discordValues.mode !== "linked") ||
+      (key === "payload" && discordValues.source !== "json") ||
+      (!["source", "href", "payload"].includes(key) && discordValues.source === "json"));
+  }
+  if (discordResult.tags.length) {
+    result.output += (result.output ? "\n\n" : "") + "<!-- Discord -->\n" + discordResult.tags.join("\n");
+    result.count += discordResult.tags.length;
+  }
+  const messages = [...discordResult.errors, ...discordResult.warnings];
+  byId("discord-feedback").textContent = messages.join(" ");
+  byId("discord-feedback").hidden = !messages.length;
+  byId("discord-export").hidden = !discordResult.componentMode || !discordResult.json;
+  byId("discord-json").value = discordResult.json;
+  byId("discord-bytes").textContent = discordResult.size + " / 3000 UTF-8 bytes";
+  byId("edit-discord-json").disabled = !discordResult.json;
+  byId("download-discord").disabled = Boolean(discordResult.errors.length) || !discordResult.json;
+  for (const { control, definition } of discord) {
+    if (["href", "payload", "accent"].includes(definition.key)) {
+      control.setAttribute("aria-describedby", "discord-feedback");
+    }
+  }
   if (output.value !== result.output) {
     output.value = result.output;
     copyStatus.textContent = "";
   }
   copy.disabled = !result.output;
-  const errorCount = result.errors.filter(Boolean).length;
+  const errorCount = result.errors.filter(Boolean).length + discordResult.errors.length;
   const countLabel = result.count + (result.count === 1 ? " tag" : " tags");
   byId("tag-count").textContent = errorCount ? countLabel + " · " + errorCount + " incomplete" : countLabel;
   customRows.forEach(({ control, error }, index) => {
@@ -410,6 +519,7 @@ const indicatorTabs = [
     settings: () => usePage.checked === usePage.defaultChecked ? [] : [[usePage.id, usePage.checked]],
   },
   { fields: cards, groups: watchGroups(cardGroups) },
+  { fields: discord, groups: watchGroups(discordGroups) },
   {
     fields: [],
     groups: [...watchGroups(moreGroups), watchSection(byId("custom-tags"), () => customRows.flatMap(({ control }) => {
@@ -438,6 +548,10 @@ function updateIndicators() {
 }
 
 function selectTab(selected) {
+  if (selected.id === "tab-discord") {
+    previewMode.value = "discord";
+    showPreview();
+  }
   for (const tab of tabs) {
     const active = tab === selected;
     tab.tabIndex = active ? 0 : -1;
@@ -497,6 +611,22 @@ copy.addEventListener("click", async () => {
     if (copied) copy.focus();
     copyStatus.textContent = copied ? "Copied to clipboard." : "HTML selected. Use your device’s copy command.";
   }
+});
+
+byId("edit-discord-json").addEventListener("click", () => {
+  if (!discordResult.json) return;
+  getControl(discord, "payload").value = JSON.stringify(discordResult.payload, null, 2);
+  getControl(discord, "source").value = "json";
+  update();
+  getControl(discord, "payload").focus();
+});
+
+byId("download-discord").addEventListener("click", () => {
+  if (discordResult.errors.length || !discordResult.json) return;
+  const url = URL.createObjectURL(new Blob([discordResult.json], { type: "application/json" }));
+  const link = create("a", { href: url, download: "discord-embed.json" });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
 update();

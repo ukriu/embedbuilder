@@ -301,3 +301,15 @@ fieldset > .button { margin-top: 0.65rem; }
   .check input, select { appearance: auto; }
   select { background-image: none; }
 }
+
+#discord-export { margin-top: 1rem; }
+#discord-export label { display: block; margin-bottom: .4rem; }
+#discord-export textarea { font-size: .8rem; }
+.discord-standard { border-inline-start: 3px solid var(--highlight-color); }
+.discord-component-preview { padding: 1rem; border: var(--divider-border); border-inline-start: 3px solid var(--highlight-color); background: var(--background-color); overflow-wrap: anywhere; }
+.discord-text { white-space: pre-wrap; margin: .5rem 0; }
+.discord-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .5rem; }
+.discord-gallery img { width: 100%; max-height: 18rem; object-fit: contain; }
+.discord-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.discord-component-preview a { display: inline-block; text-decoration: none; }
+.discord-component-preview details { margin-block: .5rem; }

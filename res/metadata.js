@@ -85,7 +85,7 @@ const Metadata = (() => {
   ];
 
   const graphTypes = [
-    "website", "article", "book", "profile", "music.song", "music.album", "music.playlist", "music.radio_station",
+    "website", "article", "book", "profile", "rich", "video", "instapp:photo", "music.song", "music.album", "music.playlist", "music.radio_station",
     "video.movie", "video.episode", "video.tv_show", "video.other", "payment.link",
   ];
   const graphFields = [
@@ -190,12 +190,14 @@ const Metadata = (() => {
 
   const cardFields = [
     field("twitter:card", "Card type", { options: [
-      ["", "Omit"], ["summary", "Summary"], ["summary_large_image", "Summary with large image"], ["player", "Player"], ["app", "App"],
+      ["", "Omit"], ["summary", "Summary"], ["photo", "Photo (Discord)"], ["summary_large_image", "Summary with large image"], ["player", "Player"], ["app", "App"],
     ], wide: true }),
     field("twitter:title", "X Card title", { wide: true }),
     field("twitter:description", "X Card description", { multiline: true, wide: true }),
     url("twitter:image", "X Card image URL", imageExample),
     field("twitter:image:alt", "X Card image alt text"),
+    field("twitter:image:width", "Image width (Discord)", { numeric: true }),
+    field("twitter:image:height", "Image height (Discord)", { numeric: true }),
   ];
 
   const cardOptions = [

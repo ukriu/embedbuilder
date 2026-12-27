@@ -7,13 +7,14 @@ Build HTML metadata and preview how a link could appear when shared. Open [Embed
 1. Fill in the page title, description, canonical URL, and share image on the **Page** tab.
 2. Use **Open Graph** to override shared values or add object-specific fields. Add multiple images, videos, or audio tracks to control their order.
 3. Use **X Cards** to choose a card type and enter any overrides or app and player details. Blank X title, description, and image fields use Open Graph values in the preview.
-4. Copy the generated HTML into your page’s `<head>`. Replace matching tags in the existing HTML and keep the encoding declaration within the document’s first 1,024 bytes. Publish the metadata in the HTML served to crawlers and use public, absolute URLs for share images.
+4. Use **Discord** for component embeds and Discord-specific preview additions.
+5. Copy the generated HTML into your page’s `<head>`. Replace matching tags in the existing HTML and keep the encoding declaration within the document’s first 1,024 bytes. Publish the metadata in the HTML served to crawlers and use public, absolute URLs for share images.
 
 The preview approximates a link card. Actual layout, media playback, app links, and crawler caching depend on the platform.
 
 ### Sync matching fields
 
-Turn on **Sync matching fields** to share titles, descriptions, and the primary image URL and alt text across **Page**, **Open Graph**, and **X Cards**. The page’s canonical URL also syncs with the Open Graph URL. When you turn it on, the most recently edited non-empty value fills the other fields. Turn it off to edit them separately.
+Turn on **Sync matching fields** to share titles, descriptions, and the primary image URL and alt text across **Page**, **Open Graph**, **X Cards**, and the **Discord** component fields. The page’s canonical URL also syncs with the Open Graph URL. When you turn it on, the most recently edited non-empty value fills the other fields. Turn it off to edit them separately.
 
 Tabs and expandable sections show how many fields differ from their defaults. A small square marks an update made while the tab or section was hidden. Open it to clear the marker.
 
@@ -24,9 +25,24 @@ Tabs and expandable sections show how many fields differ from their defaults. A 
 | Page | HTML title and description, canonical link, character encoding, viewport, robots directives, site verification, HTTP-equivalent directives, referrer policy, theme colors and media queries, and mobile browser and app metadata |
 | Open Graph | Base properties, locales, ordered images, video and audio with their structured properties, and type-specific fields for articles, books, profiles, music, video, and payment links |
 | X Cards | Summary, large-image summary, player, and app cards with title, description, image and alt text, site and creator attribution, stream details, and iPhone, iPad, and Google Play fields |
+| Discord | Standard preview additions, inline and linked component embeds, custom component JSON, publish dates, oEmbed discovery, and VideoObject JSON-LD |
 | More tags | Facebook, Pinterest, App Links, and custom `<meta>` elements |
 
 For Open Graph with an RDFa parser, declare the prefixes you use on the target page. For example, an article can use `<html lang="en" prefix="og: https://ogp.me/ns# article: https://ogp.me/ns/article#">`. The Open Graph reference lists the namespace for each object type.
+
+## Discord previews
+
+**Standard Open Graph** uses the existing Page, Open Graph, and X Cards output. Set the site name in Open Graph, accent color on Page, and card layout in X Cards. The Object type suggestions include Discord’s `rich`, `video`, and `instapp:photo` types. The X Card selector includes Discord’s `photo` layout.
+
+Choose **Inline component embed** to generate a Container with shared title and description, an image, an optional link button, accent color, and spoiler setting. Blank component fields inherit the Open Graph preview. The sync toggle copies matching values in both directions.
+
+Choose **Linked component JSON** to output the discovery link and download `discord-embed.json`. Upload the downloaded file at the URL entered in the editor. The host must match the page, a parent domain, or a subdomain.
+
+Use **Edit as custom JSON** to extend the generated layout, or select **Custom component JSON** to paste a payload. Supported types include Action Rows, link Buttons, Sections, Text Displays, Thumbnails, Media Galleries, Separators, a root Container, Collapsibles, Overflow Menus, and link Menu Action Items. The editor checks common payload errors, component and media counts, and the 3,000-byte UTF-8 limit after escaping and minification. Invalid component payloads are excluded from the HTML output.
+
+The component preview approximates the layout and shows markdown as source text. Linked payloads use the local JSON shown by the builder. The preview does not fetch the uploaded JSON or verify crawler access. Standard Discord previews reuse Open Graph and X metadata and approximate the first image.
+
+Publish the generated tags and payload in the HTML your server returns, inside `<head>`. Keep Open Graph metadata available as a fallback. Use [Discord’s Embed Debugger](https://discord.com/developers/embeds) to check actual rendering and media access. Discord caches link previews, so a changed query string can help when testing changes.
 
 ## Custom tags
 
@@ -45,6 +61,9 @@ This generates `<meta name="application-name" content="My application" lang="en"
 - [HTML metadata in the WHATWG HTML Standard](https://html.spec.whatwg.org/multipage/semantics.html#the-meta-element)
 - [HTML metadata extensions](https://wiki.whatwg.org/wiki/MetaExtensions)
 - [Google Search metadata and directives](https://developers.google.com/search/docs/crawling-indexing/special-tags)
+- [Discord link previews](https://docs.discord.com/developers/link-previews/overview)
+- [Discord component embeds](https://docs.discord.com/developers/link-previews/component-embeds)
+- [Discord component reference](https://docs.discord.com/developers/components/reference)
 - [The Open Graph protocol](https://ogp.me/)
 - [Facebook sharing markup](https://developers.facebook.com/documentation/sharing/webmasters)
 - [X Cards markup reference archive](https://arquivo.pt/wayback/20251210200802/https://developer.x.com/en/docs/x-for-websites/cards/overview/markup)
