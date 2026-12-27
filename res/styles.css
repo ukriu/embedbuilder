@@ -61,7 +61,6 @@ button, input, select, textarea { font: inherit; }
 .wordmark { font-size: 1.65rem; color: var(--ink); }
 .intro { padding-block: clamp(1.75rem, 5vw, 3.5rem) 1.75rem; }
 .intro h1 { font-size: clamp(2rem, 6vw, 4rem); line-height: 1.08; }
-.intro h1 span { color: var(--red); }
 .intro p { margin: 0.65rem 0 0; color: var(--muted); }
 h1, h2 { margin: 0; }
 h2 { font-size: 1.45rem; line-height: 1.25; }
@@ -194,6 +193,8 @@ fieldset > .button { margin-top: 0.65rem; }
 
 @media (max-width: 34rem) {
   .shell { width: calc(100% - 1.5rem); }
+  .masthead, .masthead nav { gap: 0.75rem; }
+  .wordmark { font-size: 1.1rem; }
   .intro p { font-size: 0.875rem; }
   [role="tabpanel"], .sync-bar { padding: 0.85rem; }
   .fields { grid-template-columns: minmax(0, 1fr); }
