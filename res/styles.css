@@ -158,8 +158,11 @@ textarea { display: block; resize: vertical; }
 .sync-bar { padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--divider); }
 .sync-bar .check { margin: 0; }
 .sync-bar p { margin: 0.25rem 0 0 1.55rem; }
-.color-field { display: flex; gap: 0.45rem; }
-.color-field input[type="color"] { width: 2.75rem; padding: 0.2rem; flex: none; cursor: pointer; }
+.color-field { display: flex; align-items: stretch; gap: 0.45rem; }
+.color-field input[type="color"] { width: 2.75rem; height: auto; padding: 0.2rem; flex: none; cursor: pointer; }
+.color-field input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.color-field input[type="color"]::-webkit-color-swatch { border: 0; }
+.color-field input[type="color"]::-moz-color-swatch { border: 0; }
 
 details { border-top: 1px solid var(--divider); margin-top: 1rem; padding-top: 0.75rem; }
 summary { cursor: pointer; font-size: 1.07rem; }
