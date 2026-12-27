@@ -68,6 +68,10 @@ button, input, select, textarea { font: inherit; }
 .star-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-height: 2.125rem;
+  line-height: 1;
+  text-align: center;
   gap: 0.4rem;
   padding: 0.35rem 0.65rem;
   border: 1px solid var(--star-color);
@@ -76,6 +80,8 @@ button, input, select, textarea { font: inherit; }
   text-decoration: none;
   white-space: nowrap;
 }
+/* Center the visible glyphs within the monospace font's line box. */
+.star-link > span { transform: translateY(0.2em); }
 .star-link:hover { background: var(--background-color); color: var(--star-color); }
 .star-link:focus-visible { outline-color: var(--star-color); }
 .masthead nav, .site-footer { font-size: var(--ui-font-size); }
