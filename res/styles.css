@@ -85,6 +85,30 @@ h2 { font-size: 1.45rem; line-height: 1.25; }
 .tab-bar button:hover { color: var(--ink); background: var(--panel); }
 .tab-bar [aria-selected="true"] { color: var(--ink); background: var(--panel); border-color: var(--accent); }
 
+.edit-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-inline-start: 0.4rem;
+  vertical-align: middle;
+}
+.edit-count {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.35rem;
+  block-size: 1.35rem;
+  padding-inline: 0.2rem;
+  border: 1px solid var(--control);
+  color: var(--accent);
+  font: 0.75rem/1 var(--mono);
+}
+.edit-indicator[data-unseen]::after {
+  width: 0.38rem;
+  height: 0.38rem;
+  background: var(--accent);
+  content: "";
+}
+
 [role="tabpanel"] { padding: 1.25rem; }
 .muted { color: var(--muted); font-size: 0.8125rem; }
 .section-note { margin: 0.4rem 0 1.2rem; }

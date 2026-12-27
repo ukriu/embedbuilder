@@ -64,7 +64,7 @@ function renderFields(container, definitions) {
       wrapper.append(note);
     }
     container.append(wrapper);
-    return { control, wrapper, definition };
+    return { control, wrapper, definition, initialValue: control.value.trim() };
   });
 }
 
@@ -347,10 +347,95 @@ function update() {
     if (error.textContent !== message) error.textContent = message;
     control.setAttribute("aria-invalid", Boolean(message));
   });
+  updateIndicators();
   showPreview();
 }
 
 const tabs = Array.from(editor.querySelectorAll('[role="tab"]'));
+const usePage = byId("use-page");
+
+function createIndicator(heading) {
+  const label = heading.textContent.trim();
+  const indicator = create("span", { className: "edit-indicator", hidden: true });
+  const count = create("span", { className: "edit-count" });
+  indicator.setAttribute("aria-hidden", "true");
+  indicator.append(count);
+  heading.append(indicator);
+  let previous;
+  let unseen = false;
+
+  return (entries, visible) => {
+    const signature = JSON.stringify(entries);
+    const changed = signature !== previous;
+    const nextUnseen = !visible && (unseen || (previous !== undefined && changed));
+    if (!changed && unseen === nextUnseen) return;
+    previous = signature;
+    unseen = nextUnseen;
+
+    const total = entries.length;
+    const message = [label];
+    if (total) message.push(total + (total === 1 ? " edited field" : " edited fields"));
+    if (unseen) message.push("updated while hidden");
+    const accessibleName = message.join(", ");
+    if (heading.getAttribute("aria-label") !== accessibleName) heading.setAttribute("aria-label", accessibleName);
+    count.hidden = !total;
+    count.textContent = total ? String(total) : "";
+    indicator.hidden = !total && !unseen;
+    indicator.toggleAttribute("data-unseen", unseen);
+  };
+}
+
+function editedFields(fields) {
+  return fields.flatMap(({ control, initialValue, wrapper }) => {
+    const value = control.value.trim();
+    return !wrapper.hidden && value !== initialValue ? [[control.id, value]] : [];
+  });
+}
+
+function watchSection(details, entries) {
+  const show = createIndicator(details.firstElementChild);
+  details.addEventListener("toggle", updateIndicators);
+  return { details, entries, show };
+}
+
+function watchGroups(groups) {
+  return groups.map(({ details, rows }) => watchSection(details, () => rows.flatMap(({ fields }) => editedFields(fields))));
+}
+
+const indicatorTabs = [
+  { fields: page, groups: watchGroups(pageGroups) },
+  {
+    fields: graph,
+    groups: watchGroups(graphGroups),
+    settings: () => usePage.checked === usePage.defaultChecked ? [] : [[usePage.id, usePage.checked]],
+  },
+  { fields: cards, groups: watchGroups(cardGroups) },
+  {
+    fields: [],
+    groups: [...watchGroups(moreGroups), watchSection(byId("custom-tags"), () => customRows.flatMap(({ control }) => {
+      const value = control.value.trim();
+      return value ? [[control.id, value]] : [];
+    }))],
+  },
+].map((definition, index) => ({
+  ...definition,
+  panel: byId(tabs[index].getAttribute("aria-controls")),
+  show: createIndicator(tabs[index]),
+}));
+
+function updateIndicators() {
+  for (const { fields, groups, panel, show, settings } of indicatorTabs) {
+    const visible = !panel.hidden;
+    const entries = [...editedFields(fields), ...(settings?.() || [])];
+    for (const group of groups) {
+      if (group.details.hidden) continue;
+      const groupEntries = group.entries();
+      group.show(groupEntries, visible && group.details.open);
+      entries.push(...groupEntries);
+    }
+    show(entries, visible);
+  }
+}
 
 function selectTab(selected) {
   for (const tab of tabs) {
@@ -359,6 +444,7 @@ function selectTab(selected) {
     tab.setAttribute("aria-selected", active);
     byId(tab.getAttribute("aria-controls")).hidden = !active;
   }
+  updateIndicators();
 }
 
 for (const tab of tabs) {

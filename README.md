@@ -15,6 +15,8 @@ The preview approximates a link card. Actual layout, media playback, app links, 
 
 Turn on **Sync matching fields** to share titles, descriptions, and the primary image URL and alt text across **Page**, **Open Graph**, and **X Cards**. The page’s canonical URL also syncs with the Open Graph URL. When you turn it on, the most recently edited non-empty value fills the other fields. Turn it off to edit them separately.
 
+Tabs and expandable sections show how many fields differ from their defaults. A small square marks an update made while the tab or section was hidden. Open it to clear the marker.
+
 ## Built-in fields
 
 | Tab | Metadata |
