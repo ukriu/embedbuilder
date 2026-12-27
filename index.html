@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="res/styles.css">
   <script defer src="res/metadata.js"></script>
   <script defer src="res/discord.js"></script>
+  <script defer src="res/discord-editor.js"></script>
   <script defer src="res/script.js"></script>
 </head>
 <body>
@@ -90,6 +91,10 @@
           <h2>Discord</h2>
           <p class="muted section-note">Standard previews use your Open Graph and X tags. Component embeds reuse those details when the fields below are blank.</p>
           <div class="fields" id="discord-fields"></div>
+          <div id="discord-visual" hidden>
+            <p class="muted">Add and reorder components below. Button rows hold up to five buttons or menus. Sections pair text with an accessory. Galleries support images and video URLs.</p>
+            <div id="discord-component-editor"></div>
+          </div>
           <div id="discord-options"></div>
           <p id="discord-feedback" class="inline-error" role="status" hidden></p>
           <div id="discord-export" hidden>
@@ -98,6 +103,7 @@
             <p class="muted" id="discord-bytes"></p>
             <button class="button secondary" type="button" id="download-discord">Download JSON</button>
             <button class="button secondary" type="button" id="edit-discord-json">Edit as custom JSON</button>
+            <button class="button secondary" type="button" id="edit-discord-visual">Edit visually</button>
             <p class="muted">For linked JSON, upload this file at the JSON URL you entered. Publish the generated HTML and an Open Graph fallback in your page’s head.</p>
           </div>
           <p class="muted">The payload and images must be publicly reachable. Preview checks cover common errors. Use Discord’s Embed Debugger for final validation.</p>

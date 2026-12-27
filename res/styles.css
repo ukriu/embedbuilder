@@ -313,3 +313,19 @@ fieldset > .button { margin-top: 0.65rem; }
 .discord-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .discord-component-preview a { display: inline-block; text-decoration: none; }
 .discord-component-preview details { margin-block: .5rem; }
+
+.component-list { display: grid; gap: .75rem; margin-block: .75rem; }
+.component-node { border-inline-start: 2px solid var(--highlight-color); }
+.component-node .component-node { border-inline-start-color: var(--control-border-color); }
+.component-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-block: .75rem; }
+.component-tools select { flex: 1 1 8rem; }
+.component-tools .button { min-height: 2rem; }
+#discord-component-editor > .fields { margin-top: 1rem; }
+@media (max-width: 34rem) {
+  .component-node { padding: .5rem; }
+}
+.component-node .fields { grid-template-columns: minmax(0, 1fr); }
+.discord-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(4rem, 25%); align-items: start; gap: .75rem; }
+.discord-component-preview [aria-disabled="true"] { opacity: .55; }
+.discord-separator { border: 0; border-top: var(--divider-border); }
+div.discord-separator { border: 0; height: .25rem; }

@@ -3,7 +3,7 @@
 const DiscordEmbed = (() => {
   const fields = [
     { key: "mode", label: "Discord preview", options: [["", "Standard Open Graph"], ["inline", "Inline component embed"], ["linked", "Linked component JSON"]] },
-    { key: "source", label: "Component content", options: [["", "Build from shared details"], ["json", "Custom component JSON"]] },
+    { key: "source", label: "Component content", options: [["", "Build from shared details"], ["visual", "Visual component editor"], ["json", "Custom component JSON"]] },
     { key: "title", label: "Component title", placeholder: "Uses Open Graph title when blank" },
     { key: "description", label: "Component description", multiline: true, wide: true, placeholder: "Uses Open Graph description when blank. Discord markdown supported." },
     { key: "image", label: "Component image URL", type: "url" },
@@ -127,7 +127,7 @@ const DiscordEmbed = (() => {
     return [...new Set(errors)];
   }
 
-  function build(values, standard, shared, page, cards) {
+  function build(values, standard, shared, page, cards, visualPayload) {
     const errors = [];
     const warnings = [];
     const tags = [];
@@ -166,7 +166,9 @@ const DiscordEmbed = (() => {
     let size = 0;
     if (componentMode) {
       if (!shared.title || !shared.image || !shared.url) warnings.push("Fill in Open Graph title, image, and URL for the fallback preview.");
-      if (values.source === "json") {
+      if (values.source === "visual") {
+        payload = visualPayload;
+      } else if (values.source === "json") {
         try { payload = JSON.parse(values.payload); } catch { errors.push("Enter valid component JSON."); }
       } else {
         const title = values.title || preview.title;

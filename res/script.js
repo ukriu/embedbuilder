@@ -136,6 +136,8 @@ const cards = renderFields(byId("card-fields"), Metadata.cardFields);
 const cardGroups = renderGroups(byId("card-options"), Metadata.cardOptions);
 const discord = renderFields(byId("discord-fields"), DiscordEmbed.fields);
 const discordGroups = renderGroups(byId("discord-options"), DiscordEmbed.options);
+let visualInitialized = false;
+const visualEditor = createDiscordEditor(byId("discord-component-editor"), renderFields, update);
 const moreGroups = renderGroups(byId("more-options"), Metadata.moreOptions);
 const customRows = [];
 const addCustom = byId("add-custom");
@@ -333,14 +335,19 @@ function renderDiscordPreview() {
     if (node.type === 10) {
       parent.append(create("p", { className: "discord-text", textContent: node.content }));
     }
-    if (node.type === 14) parent.append(create("hr"));
+    if (node.type === 14) {
+      const separator = create(node.divider === false ? "div" : "hr", { className: "discord-separator" });
+      separator.style.marginBlock = node.spacing === 2 ? "1rem" : ".5rem";
+      parent.append(separator);
+    }
     if (node.type === 2 || node.type === 26) {
-      const link = create("a", { className: "button secondary", textContent: node.label || node.emoji?.name || "Open link" });
+      const link = create("a", { className: "button secondary", textContent: [node.emoji?.name, node.label].filter(Boolean).join(" ") || "Open link" });
       if (webURL(node.url) && !node.disabled) {
         link.href = node.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
       }
+      if (node.disabled) link.setAttribute("aria-disabled", "true");
       parent.append(link);
     }
     if (node.type === 11 || node.type === 12) {
@@ -375,7 +382,12 @@ function renderDiscordPreview() {
       parent.append(menu);
     }
     const children = create("div", { className: node.type === 1 ? "discord-actions" : "discord-children" });
-    for (const child of node.components || []) render(child, children);
+    const textGroup = node.type === 9 ? create("div") : children;
+    for (const child of node.components || []) render(child, textGroup);
+    if (node.type === 9) {
+      children.className = "discord-section";
+      children.append(textGroup);
+    }
     if (node.accessory) render(node.accessory, children);
     if (children.childNodes.length) parent.append(children);
   }
@@ -415,16 +427,21 @@ function update() {
     custom: customRows.map(({ control }) => control.value),
   });
   const discordValues = fieldValues(discord);
+  if (discordValues.source === "visual" && !visualInitialized) {
+    if (discordResult?.payload && !discordResult.errors.length) visualEditor.load(discordResult.payload);
+    visualInitialized = true;
+  }
   const [standard = {}] = groupValues(discordGroups).standard || [];
-  discordResult = DiscordEmbed.build(discordValues, standard, result.graphPreview, fieldValues(page), cardValues);
+  discordResult = DiscordEmbed.build(discordValues, standard, result.graphPreview, fieldValues(page), cardValues, visualEditor.read());
   for (const { definition, wrapper } of discord) {
     const key = definition.key;
     const component = Boolean(discordValues.mode);
     wrapper.hidden = key !== "mode" && (!component ||
       (key === "href" && discordValues.mode !== "linked") ||
       (key === "payload" && discordValues.source !== "json") ||
-      (!["source", "href", "payload"].includes(key) && discordValues.source === "json"));
+      (!["source", "href", "payload"].includes(key) && ["json", "visual"].includes(discordValues.source)));
   }
+  byId("discord-visual").hidden = !discordValues.mode || discordValues.source !== "visual";
   if (discordResult.tags.length) {
     result.output += (result.output ? "\n\n" : "") + "<!-- Discord -->\n" + discordResult.tags.join("\n");
     result.count += discordResult.tags.length;
@@ -436,6 +453,7 @@ function update() {
   byId("discord-json").value = discordResult.json;
   byId("discord-bytes").textContent = discordResult.size + " / 3000 UTF-8 bytes";
   byId("edit-discord-json").disabled = !discordResult.json;
+  byId("edit-discord-visual").disabled = !discordResult.json || Boolean(discordResult.errors.length);
   byId("download-discord").disabled = Boolean(discordResult.errors.length) || !discordResult.json;
   for (const { control, definition } of discord) {
     if (["href", "payload", "accent"].includes(definition.key)) {
@@ -519,7 +537,8 @@ const indicatorTabs = [
     settings: () => usePage.checked === usePage.defaultChecked ? [] : [[usePage.id, usePage.checked]],
   },
   { fields: cards, groups: watchGroups(cardGroups) },
-  { fields: discord, groups: watchGroups(discordGroups) },
+  { fields: discord, groups: watchGroups(discordGroups), settings: () =>
+    getControl(discord, "source").value === "visual" ? [["visual", JSON.stringify(visualEditor.read())]] : [] },
   {
     fields: [],
     groups: [...watchGroups(moreGroups), watchSection(byId("custom-tags"), () => customRows.flatMap(({ control }) => {
@@ -611,6 +630,15 @@ copy.addEventListener("click", async () => {
     if (copied) copy.focus();
     copyStatus.textContent = copied ? "Copied to clipboard." : "HTML selected. Use your device’s copy command.";
   }
+});
+
+byId("edit-discord-visual").addEventListener("click", () => {
+  if (discordResult.errors.length || !discordResult.payload) return;
+  visualEditor.load(discordResult.payload);
+  visualInitialized = true;
+  getControl(discord, "source").value = "visual";
+  update();
+  byId("discord-visual").scrollIntoView({ block: "nearest" });
 });
 
 byId("edit-discord-json").addEventListener("click", () => {

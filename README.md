@@ -38,6 +38,10 @@ Choose **Inline component embed** to generate a Container with shared title and 
 
 Choose **Linked component JSON** to output the discovery link and download `discord-embed.json`. Upload the downloaded file at the URL entered in the editor. The host must match the page, a parent domain, or a subdomain.
 
+Choose **Visual component editor**, or press **Edit visually**, to turn the current payload into editable components. Add multiple button rows, up to five buttons or overflow menus per row, media galleries with multiple images or video URLs, sections with a thumbnail/button/menu accessory, text blocks, separators, and collapsible groups. Overflow menus have editable groups and link actions. Each item can be moved up or down, duplicated, and removed. The forms include labels, emoji, custom emoji IDs, disabled states, alt text, spoilers, separator spacing, and expanded states. Limits are checked across the entire embed before export.
+
+Visual mode copies the current layout when opened for the first time. Its content can then be edited directly. You can switch between visual and JSON editing using the export panel buttons. Switching to visual mode from valid JSON preserves the supported component fields.
+
 Use **Edit as custom JSON** to extend the generated layout, or select **Custom component JSON** to paste a payload. Supported types include Action Rows, link Buttons, Sections, Text Displays, Thumbnails, Media Galleries, Separators, a root Container, Collapsibles, Overflow Menus, and link Menu Action Items. The editor checks common payload errors, component and media counts, and the 3,000-byte UTF-8 limit after escaping and minification. Invalid component payloads are excluded from the HTML output.
 
 The component preview approximates the layout and shows markdown as source text. Linked payloads use the local JSON shown by the builder. The preview does not fetch the uploaded JSON or verify crawler access. Standard Discord previews reuse Open Graph and X metadata and approximate the first image.
