@@ -332,7 +332,16 @@ fieldset > .button { margin-top: 0.65rem; }
   .component-node { padding: .5rem; }
 }
 .component-node .fields { grid-template-columns: minmax(0, 1fr); }
-.discord-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(4rem, 25%); align-items: start; gap: .75rem; }
+.discord-section { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(35%); align-items: start; gap: .75rem; }
+.discord-thumbnail { width: 5rem; max-width: 100%; grid-template-columns: minmax(0, 1fr); }
+.discord-thumbnail[data-size="0"] { width: 6rem; }
+.discord-thumbnail[data-size="1"] { width: 6rem; }
+.discord-thumbnail[data-size="4"] { width: 3rem; }
+.discord-thumbnail img { aspect-ratio: 1; object-fit: cover; }
+@media (max-width: 34rem) {
+  .discord-thumbnail[data-size="0"] { width: 5rem; }
+  .discord-thumbnail[data-size="2"] { width: 3rem; }
+}
 .discord-component-preview [aria-disabled="true"] { opacity: .55; }
 .discord-separator { border: 0; border-top: var(--divider-border); }
 div.discord-separator { border: 0; height: .25rem; }

@@ -91,7 +91,12 @@ const DiscordEmbed = (() => {
         if (node.label !== undefined && (typeof node.label !== "string" || node.label.length > 80)) errors.push("Action labels must be at most 80 characters.");
       }
       if (node.type === 9 && ![2, 11, 25].includes(node.accessory?.type)) errors.push("A Section needs a Thumbnail, link Button, or Overflow Menu accessory.");
-      if (node.type === 11 && !httpURL(node.media?.url)) errors.push("Thumbnails need an HTTP or HTTPS media URL.");
+      if (node.type === 11) {
+        if (!httpURL(node.media?.url)) errors.push("Thumbnails need an HTTP or HTTPS media URL.");
+        if (node.size !== undefined && ![0, 1, 2, 3, 4].includes(node.size)) {
+          errors.push("Thumbnail size must be a Discord preset from 0 to 4.");
+        }
+      }
       if (node.type === 12) {
         if (!Array.isArray(node.items) || !node.items.length) errors.push("Media Galleries need media items.");
         else {

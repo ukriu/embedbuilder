@@ -352,6 +352,10 @@ function renderDiscordPreview() {
     }
     if (node.type === 11 || node.type === 12) {
       const gallery = create("div", { className: "discord-gallery" });
+      if (node.type === 11) {
+        gallery.classList.add("discord-thumbnail");
+        gallery.dataset.size = node.size ?? 0;
+      }
       for (const item of node.type === 11 ? [{ media: node.media, description: node.description, spoiler: node.spoiler }] : node.items) {
         const media = webURL(item.media.url);
         if (!media) continue;

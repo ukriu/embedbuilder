@@ -11,7 +11,10 @@ function createDiscordEditor(host, renderFields, changed) {
   const schemas = {
     2: action,
     10: [field("content", "Markdown text", { multiline: true, wide: true })],
-    11: media,
+    11: [...media, field("size", "Thumbnail size", {
+      options: [["", "Default"], ["0", "Large responsive"], ["1", "Large"], ["2", "Medium responsive"], ["3", "Medium"], ["4", "Small"]],
+      hint: "Thumbnails are square. Use a Media Gallery for a wide image.",
+    })],
     14: [boolean("divider", "Show dividing line"), field("spacing", "Spacing", { options: [["", "Default"], ["1", "Small"], ["2", "Large"]] })],
     17: [field("accent_color", "Accent color", { type: "color", placeholder: "#d8bfd8" }), boolean("spoiler", "Spoiler")],
     26: [...action, field("description", "Description")],
@@ -57,7 +60,7 @@ function createDiscordEditor(host, renderFields, changed) {
           icon ||= {};
           icon[key.slice(6)] = key === "emoji-animated" ? text === "true" : text;
         } else if (["spoiler", "expanded", "disabled", "divider"].includes(key)) result[key] = text === "true";
-        else if (["id", "spacing"].includes(key)) result[key] = Number(text);
+        else if (["id", "spacing", "size"].includes(key)) result[key] = Number(text);
         else if (key === "accent_color") result[key] = /^#[\da-f]{6}$/i.test(text) ? parseInt(text.slice(1), 16) : text;
         else if ((type === 11 || type === "item") && key === "url") result.media = { url: text };
         else result[key] = text;
