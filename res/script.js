@@ -137,6 +137,7 @@ const cardGroups = renderGroups(byId("card-options"), Metadata.cardOptions);
 const discord = renderFields(byId("discord-fields"), DiscordEmbed.fields);
 const discordGroups = renderGroups(byId("discord-options"), DiscordEmbed.options);
 let visualInitialized = false;
+let initialVisualLayout;
 const visualEditor = createDiscordEditor(byId("discord-component-editor"), renderFields, update);
 const moreGroups = renderGroups(byId("more-options"), Metadata.moreOptions);
 const customRows = [];
@@ -437,6 +438,7 @@ function update() {
       { ...discordValues, mode: "inline", source: "" }, {}, result.graphPreview, fieldValues(page), cardValues,
     );
     if (initial.payload?.component.components.length) visualEditor.load(initial.payload);
+    initialVisualLayout = JSON.stringify(visualEditor.read());
     visualInitialized = true;
   }
   discordResult = DiscordEmbed.build(discordValues, standard, result.graphPreview, fieldValues(page), cardValues, visualEditor.read());
@@ -544,8 +546,15 @@ const indicatorTabs = [
     settings: () => usePage.checked === usePage.defaultChecked ? [] : [[usePage.id, usePage.checked]],
   },
   { fields: cards, groups: watchGroups(cardGroups) },
-  { fields: discord, groups: watchGroups(discordGroups), settings: () =>
-    getControl(discord, "source").value === "visual" ? [["visual", JSON.stringify(visualEditor.read())]] : [] },
+  {
+    fields: discord,
+    groups: watchGroups(discordGroups),
+    settings: () => {
+      if (byId("discord-visual").hidden) return [];
+      const layout = JSON.stringify(visualEditor.read());
+      return layout === initialVisualLayout ? [] : [["visual", layout]];
+    },
+  },
   {
     fields: [],
     groups: [...watchGroups(moreGroups), watchSection(byId("custom-tags"), () => customRows.flatMap(({ control }) => {
