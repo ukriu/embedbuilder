@@ -431,11 +431,14 @@ function update() {
     custom: customRows.map(({ control }) => control.value),
   });
   const discordValues = fieldValues(discord);
-  if (discordValues.source === "visual" && !visualInitialized) {
-    if (discordResult?.payload && !discordResult.errors.length) visualEditor.load(discordResult.payload);
+  const [standard = {}] = groupValues(discordGroups).standard || [];
+  if (discordValues.mode && discordValues.source === "visual" && !visualInitialized) {
+    const initial = DiscordEmbed.build(
+      { ...discordValues, mode: "inline", source: "" }, {}, result.graphPreview, fieldValues(page), cardValues,
+    );
+    if (initial.payload?.component.components.length) visualEditor.load(initial.payload);
     visualInitialized = true;
   }
-  const [standard = {}] = groupValues(discordGroups).standard || [];
   discordResult = DiscordEmbed.build(discordValues, standard, result.graphPreview, fieldValues(page), cardValues, visualEditor.read());
   for (const { definition, wrapper } of discord) {
     const key = definition.key;

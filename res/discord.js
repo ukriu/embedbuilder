@@ -3,7 +3,7 @@
 const DiscordEmbed = (() => {
   const fields = [
     { key: "mode", label: "Discord preview", options: [["", "Standard Open Graph"], ["inline", "Inline component embed"], ["linked", "Linked component JSON"]] },
-    { key: "source", label: "Component content", options: [["", "Build from shared details"], ["visual", "Visual component editor"], ["json", "Custom component JSON"]] },
+    { key: "source", label: "Component content", options: [["visual", "Visual component editor"], ["", "Build from shared details"], ["json", "Custom component JSON"]] },
     { key: "title", label: "Component title", placeholder: "Uses Open Graph title when blank" },
     { key: "description", label: "Component description", multiline: true, wide: true, placeholder: "Uses Open Graph description when blank. Discord markdown supported." },
     { key: "image", label: "Component image URL", type: "url" },
