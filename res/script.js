@@ -547,7 +547,7 @@ const indicatorTabs = [
   },
   { fields: cards, groups: watchGroups(cardGroups) },
   {
-    fields: discord,
+    fields: discord.filter(({ definition }) => definition.key !== "source"),
     groups: watchGroups(discordGroups),
     settings: () => {
       if (byId("discord-visual").hidden) return [];
